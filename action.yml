@@ -1,0 +1,38 @@
+name: MCPGuard AI Tool Poisoning Gate
+description: "Audit MCP server manifests in CI for tool poisoning, rug-pull drift, hidden Unicode, and SSRF."
+branding: { icon: shield, color: purple }
+inputs:
+  path:
+    description: MCP manifest, config or .mcpb path in the checkout
+    default: mcp.json
+  fail-on:
+    description: Lowest blocking severity, or none
+    default: high
+  format:
+    description: github, markdown, json, text or sarif
+    default: github
+  lock:
+    description: Optional explicit lockfile, required to exist when supplied
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.3.13
+    - shell: bash
+      env:
+        INPUT_FILE: ${{ inputs.path }}
+        THRESHOLD: ${{ inputs.fail-on }}
+        FORMAT: ${{ inputs.format }}
+        LOCKFILE: ${{ inputs.lock }}
+      run: |
+        if [[ "$INPUT_FILE" != /* ]]; then INPUT_FILE="$GITHUB_WORKSPACE/$INPUT_FILE"; fi
+        args=()
+        if [[ -n "$LOCKFILE" ]]; then
+          if [[ "$LOCKFILE" != /* ]]; then LOCKFILE="$GITHUB_WORKSPACE/$LOCKFILE"; fi
+          args+=(--lock "$LOCKFILE")
+        elif [[ -e "$GITHUB_WORKSPACE/mcp-lock.json" ]]; then
+          args+=(--lock "$GITHUB_WORKSPACE/mcp-lock.json")
+        fi
+        (cd "$GITHUB_ACTION_PATH" && bun --no-env-file "$GITHUB_ACTION_PATH/src/cli.ts" check --format "$FORMAT" --fail-on "$THRESHOLD" "${args[@]}" -- "$INPUT_FILE")

@@ -1,0 +1,18 @@
+{
+  "name": "mcpguard",
+  "version": "1.0.0",
+  "description": "Audit MCP server manifests in CI for tool poisoning, rug-pull drift, hidden Unicode, and SSRF.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://mcpguard.borean.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/borean-dev/mcpguard.git"
+  },
+  "bin": {
+    "mcpguard": "src/cli.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  }
+}
